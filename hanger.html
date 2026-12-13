@@ -375,11 +375,11 @@ dialog{padding:0;border:1px solid #c9c6c1;background:#eeece8;color:var(--ink);bo
       const shader=(type,source)=>{const s=gl.createShader(type);gl.shaderSource(s,source);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s;};
       const program=gl.createProgram();
       gl.attachShader(program,shader(gl.VERTEX_SHADER,'attribute vec2 a_position;attribute vec2 a_uv;attribute float a_shade;uniform vec2 u_resolution;varying vec2 v_uv;varying float v_shade;void main(){gl_Position=vec4(a_position/u_resolution*vec2(2.,-2.)+vec2(-1.,1.),0.,1.);v_uv=a_uv;v_shade=a_shade;}'));
-      gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D u_image;uniform float u_alpha;uniform float u_sat;varying vec2 v_uv;varying float v_shade;void main(){vec4 c=texture2D(u_image,v_uv);vec3 g=vec3(dot(c.rgb,vec3(.299,.587,.114)));gl_FragColor=vec4(mix(g,c.rgb,u_sat)*v_shade,c.a)*u_alpha;}'));
+      gl.attachShader(program,shader(gl.FRAGMENT_SHADER,'precision mediump float;uniform sampler2D u_image;uniform float u_alpha;varying vec2 v_uv;varying float v_shade;void main(){vec4 c=texture2D(u_image,v_uv);gl_FragColor=vec4(c.rgb*v_shade,c.a)*u_alpha;}'));
       gl.linkProgram(program);if(!gl.getProgramParameter(program,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(program));
       this.program=program;gl.useProgram(program);
       this.position=gl.getAttribLocation(program,'a_position');this.uv=gl.getAttribLocation(program,'a_uv');this.shade=gl.getAttribLocation(program,'a_shade');
-      this.resolution=gl.getUniformLocation(program,'u_resolution');this.alpha=gl.getUniformLocation(program,'u_alpha');this.sat=gl.getUniformLocation(program,'u_sat');gl.uniform1f(this.sat,1);
+      this.resolution=gl.getUniformLocation(program,'u_resolution');this.alpha=gl.getUniformLocation(program,'u_alpha');
       this.buffer=gl.createBuffer();this.indices=gl.createBuffer();
       const indices=[];
       for(let y=0;y<ROWS;y++)for(let x=0;x<COLS;x++){const a=y*(COLS+1)+x,b=a+COLS+1;indices.push(a,b,a+1,a+1,b,b+1);}
@@ -490,7 +490,6 @@ dialog{padding:0;border:1px solid #c9c6c1;background:#eeece8;color:var(--ink);bo
         const model=this.models[i],onRack=model.parentElement===this.rack[i],box=model.getBoundingClientRect(),s=this.states[i];
         const alpha=(onRack?fade:1)*Number(getComputedStyle(model).opacity);if(box.width===0||alpha<.003)continue;
         const ex=window.__scissorExtra||0;if(onRack){gl.enable(gl.SCISSOR_TEST);gl.scissor(0,Math.max(0,Math.floor((height-vp.bottom-ex)*dpr)),this.canvas.width,Math.min(this.canvas.height,Math.ceil((vp.height+ex)*dpr)));}else gl.disable(gl.SCISSOR_TEST);
-        gl.uniform1f(this.sat,onRack&&this.rack[i].classList.contains('temp-dim')?.5:1);
         if(!this.specs[i].frontIntegrated&&!this.specs[i].clip)this.drawItem(i,'hanger',box,alpha*s.mix);
         this.drawItem(i,'side',box,alpha*(1-s.mix));this.drawItem(i,'front',box,alpha*s.mix);
         if(!this.specs[i].frontIntegrated&&this.specs[i].clip)this.drawItem(i,'hanger',box,alpha*s.mix);
@@ -1306,6 +1305,18 @@ function POS(i){return window.__rank&&window.__rank[i]!=null?window.__rank[i]:i;
  // 外層切換到衣櫃頁時，從原位重新播放一次「滑到中間」
  function replay(){if(!fitSet||!arranged)return;arranged=false;place(false);requestAnimationFrame(()=>requestAnimationFrame(()=>{arranged=true;place(true);}));}
  window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='planner-show')setTimeout(replay,120);});
+ // 保險：布料畫布若沒有畫出任何東西（部分顯示卡會發生），改用一般圖片顯示，衣架不會變空
+ function canvasBlank(){
+  const r=clothRenderer;if(!r||!r.available||!r.gl)return false;
+  const vp=$('#rack-viewport').getBoundingClientRect();if(vp.width<10||vp.height<10||document.hidden)return false;
+  try{r.render(collection,mode,rackPreviewIndex??activeIndex);const gl=r.gl,w=gl.drawingBufferWidth,hh=gl.drawingBufferHeight;if(!w||!hh)return false;
+   const px=new Uint8Array(w*hh*4);gl.readPixels(0,0,w,hh,gl.RGBA,gl.UNSIGNED_BYTE,px);
+   for(let k=3;k<px.length;k+=4*37)if(px[k]>8)return false;return true;}catch(err){return true;}
+ }
+ function fallback(){if(!clothRenderer)return;console.warn('[衣櫃] 布料畫布沒有內容，改用一般圖片顯示。');clothRenderer.available=false;clothRenderer.canvas.style.display='none';document.body.classList.remove('mesh-ready');updateLayout();}
+ function watch(delay){setTimeout(()=>{if(mode==='rack'&&document.body.classList.contains('mesh-ready')&&canvasBlank())setTimeout(()=>{if(canvasBlank())fallback();},600);},delay);}
+ watch(2500);
+ window.addEventListener('message',e=>{if(e.source===window.parent&&e.data&&e.data.type==='planner-show'){updateLayout();wakeReactions();watch(1500);}});
  place(false);
  if(window.parent!==window)window.parent.postMessage({type:'closet-ready'},'*');
 })();

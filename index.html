@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>見面企劃室</title>
+<meta name="claude:search" content="An elegant step-by-step planner for dates, dinners with friends, birthdays and family meals in Taipei and New Taipei, in ivory, beige and champagne gold. Confirm the date, pick a district and cuisine, look up restaurants, read the day's forecast with a comfort note or type the temperature yourself, browse the Date Night Closet clothes rack, then send a French lace invitation in English that slides out of an envelope, and finish with a checklist of reminders.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400;1,500&family=Noto+Sans+TC:wght@300;400;500&family=Noto+Serif+TC:wght@400;600&family=Pinyon+Script&display=swap">
+<style>
+/* VOICE: quiet luxury, unhurried, like a stationer's counter
+   IDEA: a planning portfolio on ivory paper that ends in a sealed invitation letter
+   PICTURE: each page holds one calm object: the date, the rack, the envelope
+   COLOUR and TYPE: ivory, beige, light grey; ink black and champagne gold accents; Noto Serif TC, Cormorant Garamond, Noto Sans TC 300
+   LAYOUT: steps above, one page with wide margins, back / next bar below */
+:root{color-scheme:light dark;--bg:light-dark(#faf7f1,#161513);--bg2:light-dark(#f1eadf,#201e1b);--card:light-dark(#fffdf9,#1d1b19);--ink:light-dark(#24221e,#efe9de);--mute:light-dark(#77716a,#a7a095);--line:light-dark(#e5dfd4,#35322d);--grey:light-dark(#e9e6e1,#2a2825);--gold:#b89b6a;--goldt:light-dark(#86693e,#d4bb88);--shadow:0 10px 28px -16px rgba(60,48,30,.28);--serif:'Noto Serif TC',serif;--en:'Cormorant Garamond','Noto Serif TC',serif;--sans:'Noto Sans TC','PingFang TC','Microsoft JhengHei',sans-serif;--ease:cubic-bezier(.22,.61,.36,1)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.8 var(--sans);letter-spacing:.02em;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+h1,h2,h3{font-family:var(--serif);font-weight:600;line-height:1.25;text-wrap:balance;margin:0;letter-spacing:.06em}
+b,strong{font-weight:500}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.muted{color:var(--mute)}.small{font-size:13px}
+/* micro-interactions shared by every pressable thing */
+.tap{transition:transform .25s ease-out,box-shadow .25s ease-out,background-color .25s ease-out,border-color .25s ease-out,color .25s ease-out;will-change:transform}
+@media(hover:hover){.tap:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:var(--gold)}}
+.tap:active{transform:scale(.97);transition-duration:.12s;box-shadow:none}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px max(4vw,16px)}
+.bar .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:24px}
+.logo{font-family:var(--en);font-style:italic;font-size:23px;color:var(--goldt);white-space:nowrap;letter-spacing:.04em}
+.steps{display:flex;gap:2px;flex:1;overflow-x:auto;scrollbar-width:none;justify-content:flex-start;scroll-padding-inline:12px}
+.steps>.st:first-child{margin-left:auto}
+@media(max-width:1100px){.st span{display:none}.st[aria-current=step] span{display:inline}.bar .in{gap:14px}}
+.steps::-webkit-scrollbar{display:none}
+.st{flex:0 0 auto;min-height:44px;display:flex;align-items:center;gap:8px;padding:4px 12px;border:1px solid transparent;background:none;border-radius:999px;font-size:14px;color:var(--mute);cursor:pointer;white-space:nowrap}
+.st i{font:italic 500 15px/1 var(--en);width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--line);flex:none}
+.st.done i{border-color:var(--gold);color:var(--goldt)}
+.st[aria-current=step]{color:var(--ink);border-color:var(--line);background:var(--card)}
+.st[aria-current=step] i{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media(max-width:760px){.logo{display:none}.steps>.st:first-child{margin-left:0}.st span{display:none}.st[aria-current=step] span{display:inline}}
+</style>
+<header class="bar"><div class="in"><div class="logo">見面企劃室</div><nav class="steps" id="steps" aria-label="步驟"></nav></div></header>
+
+<style>
+.page{display:none;padding:clamp(40px,7vw,88px) max(6vw,20px) 150px;max-width:1180px;margin:0 auto;animation:in .45s var(--ease)}
+.page.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.ph{max-width:680px;margin:0 auto clamp(32px,5vw,56px);text-align:center}
+.ph .k{font-family:var(--en);font-style:italic;font-size:clamp(20px,2.4vw,24px);color:var(--goldt);letter-spacing:.06em}
+.ph h1{font-size:clamp(28px,4vw,42px);margin-top:6px}
+.ph p{margin:16px auto 0;color:var(--mute);max-width:52ch}
+.ph p a{color:var(--goldt)}
+.rule{width:44px;height:1px;background:var(--gold);margin:18px auto 0;border:0}
+.col{max-width:700px;margin:0 auto}
+.box{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:clamp(24px,4vw,40px)}
+.lab{display:block;font-size:13px;font-weight:400;letter-spacing:.12em;color:var(--mute);margin:30px 0 12px}
+.lab:first-child{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{min-height:44px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:300}
+.chip[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+@media(hover:hover){.chip[aria-pressed=true]:hover{border-color:var(--gold)}}
+.occ{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.occ .chip{border-radius:4px;display:grid;gap:2px;padding:18px 10px;text-align:center}
+.occ .chip b{font:600 18px/1.3 var(--serif);letter-spacing:.08em}
+.occ .chip small{font-size:12px;opacity:.75}
+@media(max-width:560px){.occ{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px}
+input[type=text],input[type=date],input[type=time],select,textarea{width:100%;min-height:48px;font-size:16px;font-weight:300;padding:10px 14px;border:1px solid var(--line);border-radius:4px;background:var(--bg);transition:border-color .25s ease-out}
+input:focus,select:focus,textarea:focus{border-color:var(--gold);outline:none}
+.big input{font:400 20px/1.2 var(--serif);min-height:60px;text-align:center}
+.datepreview{text-align:center;font:400 clamp(24px,4.6vw,34px)/1.4 var(--serif);margin:36px 0 4px;letter-spacing:.08em}
+textarea{min-height:96px;resize:vertical;line-height:1.8}
+.hint{font-size:13px;color:var(--mute);margin-top:12px}
+.hint a{color:var(--goldt)}
+.check{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;font-size:15px}
+.check input{width:18px;height:18px;accent-color:#24221e}
+.btn{min-height:48px;padding:10px 26px;border-radius:999px;border:1px solid var(--ink);background:var(--ink);color:var(--bg);font-weight:400;letter-spacing:.1em;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+@media(hover:hover){.btn:hover{background:var(--gold);border-color:var(--gold);color:#1f1d1a}}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+@media(hover:hover){.btn.ghost:hover{background:color-mix(in srgb,var(--gold) 14%,transparent);border-color:var(--gold);color:var(--ink)}}
+.btn:disabled{opacity:.35;cursor:default;transform:none!important;box-shadow:none!important}
+</style>
+
+<style>
+@media(max-width:560px){.big.row{grid-template-columns:minmax(0,1fr);gap:0}}
+.confirm{margin-top:28px;display:flex;flex-direction:column;align-items:center;gap:14px}
+.confirmed{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--goldt);letter-spacing:.06em;text-align:center}
+.confirmed i{width:22px;height:22px;border-radius:50%;border:1px solid var(--gold);display:grid;place-items:center;font-style:normal;font-size:12px;flex:none}
+</style>
+<section class="page" data-name="日期時間">
+  <div class="ph"><h1>哪一天見面？</h1><p>選好場合、日期和時間，按下確認。</p></div>
+  <div class="col box">
+    <span class="lab">場合</span>
+    <div class="occ chips" id="occ"></div>
+    <div class="row big" style="margin-top:8px">
+      <div><label class="lab" for="date">日期</label><input type="date" id="date"></div>
+      <div><label class="lab" for="time">時間</label><input type="time" id="time"></div>
+    </div>
+    <div class="datepreview" id="datePrev"></div>
+    <p class="hint" style="text-align:center;margin-top:4px" id="dateHint"></p>
+    <div class="confirm">
+      <button class="btn tap" type="button" id="confirmDate">確認日期</button>
+      <div class="confirmed" id="confirmedLine" hidden><i>✓</i><span id="confirmedText"></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="page" data-name="地點">
+  <div class="ph"><h1>想去哪裡、吃什麼？</h1><p>選一個區域和想吃的料理。</p></div>
+  <div class="col box">
+    <span class="lab">城市</span>
+    <div class="chips" id="city"></div>
+    <span class="lab">區域</span>
+    <div class="chips" id="area"></div>
+    <p class="hint" id="areaHint"></p>
+    <span class="lab">料理</span>
+    <div class="chips" id="food"></div>
+  </div>
+</section>
+
+<style>
+.finds{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media(max-width:600px){.finds{grid-template-columns:minmax(0,1fr)}}
+.find{display:flex;gap:16px;align-items:center;padding:22px;border-radius:4px;background:var(--card);border:1px solid var(--line);text-decoration:none;color:inherit}
+.find .pin{width:44px;height:44px;flex:none;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--goldt)}
+.find .pin svg{width:20px;height:20px}
+.find b{display:block;font:600 16px/1.5 var(--serif);letter-spacing:.06em}
+.find span{font-size:13px;color:var(--mute)}
+.find em{margin-left:auto;font-style:normal;color:var(--goldt)}
+.chosen{margin-top:28px}
+</style>
+<section class="page" data-name="餐廳">
+  <div class="ph"><h1 id="rTitle">找一家餐廳</h1><p>點一下會在 Google 地圖開啟搜尋結果，看完評價再決定。</p></div>
+  <div class="col">
+    <div class="finds" id="finds"></div>
+    <div class="box chosen">
+      <label class="lab" for="place">選定的餐廳</label>
+      <input type="text" id="place" placeholder="輸入餐廳名稱，會寫在邀請函上" maxlength="40">
+      <label class="lab" for="addr">Google 地圖連結（選填）</label>
+      <input type="text" id="addr" placeholder="在 Google 地圖按「分享」複製連結貼上" maxlength="300" inputmode="url">
+      <p class="hint">店家資訊與營業時間以 Google 地圖及店家公告為準，熱門餐廳記得提早訂位。</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.wxauto{display:grid;grid-template-columns:auto minmax(0,1fr);gap:22px 32px;align-items:center}
+@media(max-width:560px){.wxauto{grid-template-columns:minmax(0,1fr);text-align:center;justify-items:center}}
+.wxauto .ic svg{width:76px;height:76px}
+.wxauto .loc{font-family:var(--en);font-style:italic;color:var(--goldt);font-size:19px}
+.wxtemps{display:flex;gap:28px;align-items:baseline;flex-wrap:wrap;margin-top:4px}
+@media(max-width:560px){.wxtemps{justify-content:center}}
+.wxtemps div{font:400 clamp(34px,6vw,48px)/1.1 var(--en);white-space:nowrap}
+.wxtemps small{display:block;font:300 12px/1.4 var(--sans);letter-spacing:.16em;color:var(--mute)}
+.wxmeta{display:flex;gap:20px;flex-wrap:wrap;margin-top:8px;font-size:15px;color:var(--mute)}
+@media(max-width:560px){.wxmeta{justify-content:center}}
+.wxmeta b{color:var(--ink);font-weight:400}
+.feelcard{margin-top:26px;padding-top:22px;border-top:1px solid var(--line);text-align:center;font:400 clamp(17px,2.4vw,20px)/1.7 var(--serif);letter-spacing:.1em}
+.feelcard b{color:var(--goldt);font-weight:600;margin-right:4px}
+.src{margin-top:10px;text-align:center;font-size:12px;color:var(--mute);letter-spacing:.08em}
+.wxerr{text-align:center;color:var(--mute)}
+.wxerr b{display:block;font:600 18px/1.6 var(--serif);color:var(--ink);letter-spacing:.06em}
+.manual{margin-top:28px}
+.manual.need{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.tin{display:flex;align-items:center;gap:12px;max-width:260px}
+.tin input{font:400 28px/1 var(--en);text-align:center;min-height:60px}
+.tin span{font:400 24px/1 var(--en);color:var(--mute)}
+.feel{margin-top:16px;font:400 17px/1.7 var(--serif);letter-spacing:.08em}
+.feel b{color:var(--goldt);font-weight:600;margin-right:4px}
+.wxpick{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.wxpick .chip{border-radius:4px;display:grid;justify-items:center;gap:4px;padding:14px 6px}
+.wxpick svg{width:34px;height:34px}
+@media(max-width:520px){.wxpick{grid-template-columns:repeat(3,minmax(0,1fr))}}
+</style>
+<section class="page" data-name="天氣">
+  <div class="ph"><h1>當天的天氣</h1><p id="wxIntro">依確認的日期查詢臺北市的天氣預報。</p></div>
+  <div class="col">
+    <div class="box" id="wxCard" aria-live="polite"></div>
+    <div class="box manual" id="manual">
+      <label class="lab" for="tempIn" id="manualLab">手動輸入溫度</label>
+      <div class="tin"><input type="number" id="tempIn" min="-5" max="40" step="1" inputmode="numeric"><span>°C</span></div>
+      <div class="feel" id="feel"></div>
+      <span class="lab">天氣狀況</span>
+      <div class="wxpick chips" id="cond"></div>
+      <label class="check" style="margin-top:18px"><input type="checkbox" id="swing">早晚溫差大／晚上會變涼</label>
+      <p class="hint">預報來源：<a href="https://www.cwa.gov.tw/V8/C/W/County/County.html?CID=63" target="_blank" rel="noopener">交通部中央氣象署 ↗</a>　<a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo ↗</a></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.closetpage{padding-left:max(3vw,12px);padding-right:max(3vw,12px)}
+.closetframe{border:1px solid var(--line);border-radius:4px;overflow:hidden;background:#f6f2ea}
+#hanger{display:block;width:100%;height:clamp(640px,82vh,900px);border:0}
+@media(max-width:600px){#hanger{height:calc(100dvh - 150px);min-height:560px}}
+</style>
+<section class="page closetpage" data-name="穿搭">
+  <iframe id="hanger" class="closetframe" src="hanger.html" title="Date Night Closet 衣架：拖曳擺正、輕點看詳情" loading="lazy"></iframe>
+</section>
+
+<style>
+.igrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(28px,4vw,56px);align-items:start}
+@media(max-width:900px){.igrid{grid-template-columns:minmax(0,1fr)}.preview{order:-1}}
+.lines{display:grid;gap:10px}
+.line{text-align:left;min-height:48px;padding:12px 16px;border-radius:4px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font:italic 400 17px/1.5 var(--en);letter-spacing:.02em}
+.line[aria-pressed=true]{border-color:var(--gold);box-shadow:inset 2px 0 0 var(--gold)}
+.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.share{margin-top:34px;padding-top:26px;border-top:1px solid var(--line)}
+.share b{font:600 17px/1.4 var(--serif);letter-spacing:.08em}
+.sent{list-style:none;margin:0;padding:0;font-size:14px}
+.sent li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.sent em{font-style:normal;white-space:nowrap;color:var(--mute)}
+.swc{display:flex;align-items:center;gap:10px}
+.swc i{width:16px;height:16px;border-radius:50%;flex:none;border:1px solid var(--line)}
+</style>
+<style>
+/* ---- French lace invitation ---- */
+.stage{border-radius:4px;overflow:hidden;border:1px solid var(--line)}
+.inv{--card:#d9b9ae;--txt:#573b35;--lace:#fbf6ef;--wall:#f3ece4;--envA:#f1e6dc;--envB:#e5d5c7;
+ position:relative;overflow:hidden;min-height:760px;display:grid;place-items:center;align-content:center;gap:22px;padding:clamp(28px,6vw,60px) clamp(14px,4vw,40px);background:radial-gradient(ellipse at 50% 30%,#fffdf9,var(--wall))}
+.t-sage{--card:#a9b19c;--txt:#2e372d;--lace:#f9f6ee;--wall:#eef0e8;--envA:#eceee4;--envB:#dcdfd0}
+.t-mocha{--card:#8b6e5e;--txt:#fbf3e8;--lace:#f6ede1;--wall:#f1e9df;--envA:#eadccd;--envB:#d8c5b2}
+.lace{position:relative;z-index:2;width:min(100%,430px);aspect-ratio:5/7;container-type:inline-size;transition:transform 1.2s var(--ease),opacity .7s ease-out;filter:drop-shadow(0 24px 30px rgba(60,40,30,.28))}
+.lace svg.frame{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.lace .txt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;color:var(--txt);padding:0 19cqw}
+.f-rect .txt{padding:0 15cqw}
+.f-oval .txt{padding:0 22cqw}.f-oval .title{font-size:11cqw}.f-oval .rb,.f-oval .dc{max-width:52cqw;text-wrap:balance}.f-oval .sc{font-size:2.9cqw;letter-spacing:.2em}
+.f-arch .txt{padding:12cqw 15cqw 0}
+.lace .dear{font:italic 400 4.4cqw/1.4 var(--en);letter-spacing:.02em;margin-bottom:2.4cqw;opacity:.9}
+.lace .sc{font:500 3.1cqw/1.9 var(--en);font-variant:small-caps;letter-spacing:.24em;text-transform:lowercase}
+.lace .title{font:400 12.5cqw/1.05 'Pinyon Script','Great Vibes',cursive;margin:1.4cqw 0 .6cqw;letter-spacing:0;text-wrap:balance}
+.lace .orn{width:30cqw;height:3cqw;margin:2.2cqw auto}
+.lace .day{font:500 3.6cqw/1.8 var(--en);font-variant:small-caps;letter-spacing:.18em;text-transform:lowercase}
+.lace .at{font:italic 400 3.9cqw/1.6 var(--en);letter-spacing:.03em}
+.lace .pl{font:500 4.4cqw/1.4 var(--en);letter-spacing:.06em;margin-top:2.4cqw;overflow-wrap:anywhere}
+.lace .pl2{font:500 2.9cqw/1.7 var(--en);font-variant:small-caps;letter-spacing:.2em;text-transform:lowercase;opacity:.9}
+.lace .dc{margin-top:2.6cqw;font:500 3cqw/1.7 var(--en);font-variant:small-caps;letter-spacing:.22em;text-transform:lowercase}
+.lace .rb{font:italic 400 3.5cqw/1.6 var(--en);letter-spacing:.03em;opacity:.9}
+.note{position:relative;z-index:2;text-align:center;max-width:440px;transition:opacity .8s .5s ease-out}
+.note .m{font:400 clamp(24px,5vw,30px)/1.35 'Pinyon Script','Great Vibes',cursive;color:#5d4a40}
+.note .fr{font:italic 400 17px/1.6 var(--en);color:#7a6a60;letter-spacing:.06em;margin-top:6px}
+.rsvp{display:flex;justify-content:center;align-items:center;gap:12px;margin-top:18px;flex-wrap:wrap}
+.rsvp .yes{background:#3b302a;color:#fbf6ef;border:1px solid #3b302a;border-radius:999px;min-height:46px;padding:10px 26px;font:500 16px/1 var(--en);font-variant:small-caps;letter-spacing:.2em;text-transform:lowercase;cursor:pointer}
+.rsvp .no{background:transparent;border:1px solid #c9b8a8;color:#6d5d53;border-radius:999px;min-height:46px;padding:10px 22px;font:italic 400 16px/1 var(--en);letter-spacing:.06em;cursor:pointer}
+@media(hover:hover){.rsvp .yes:hover{background:#b89b6a;border-color:#b89b6a;color:#1f1d1a}.rsvp .no:hover{border-color:#b89b6a;color:#3b302a}}
+.rsvp .real{background:none;border:0;color:#7a6a60;font:italic 400 15px/1 var(--en);text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px;flex-basis:100%}
+.note .done{margin-top:16px;font:400 28px/1.3 'Pinyon Script','Great Vibes',cursive;color:#5d4a40}
+.spark{position:absolute;bottom:30%;font-size:14px;color:#c9ab72;pointer-events:none;z-index:4;animation:rise2 1.8s ease-out forwards}
+@keyframes rise2{to{transform:translateY(-260px) scale(1.3);opacity:0}}
+/* envelope */
+.env{position:absolute;left:50%;top:50%;width:min(86%,420px);aspect-ratio:1.5;transform:translate(-50%,-40%);z-index:3;transition:transform 1s var(--ease),opacity .8s ease-out;perspective:900px;cursor:pointer}
+.env .back,.env .front,.env .flap{position:absolute;inset:0}
+.env .back{background:var(--envB);box-shadow:0 26px 50px -26px rgba(60,40,25,.5)}
+.env .front{z-index:3;background:linear-gradient(160deg,var(--envA),var(--envB));clip-path:polygon(0 0,50% 52%,100% 0,100% 100%,0 100%)}
+.env .front::after{content:"";position:absolute;inset:0;background:linear-gradient(to top right,transparent calc(50% - .5px),rgba(120,90,60,.22) 50%,transparent calc(50% + .5px)),linear-gradient(to top left,transparent calc(50% - .5px),rgba(120,90,60,.22) 50%,transparent calc(50% + .5px))}
+.env .flap{z-index:4;height:60%;background:linear-gradient(180deg,var(--envA),var(--envB));clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:50% 0;transition:transform .8s var(--ease),z-index 0s .4s;filter:drop-shadow(0 4px 4px rgba(60,40,25,.12))}
+.env .card-in{position:absolute;left:8%;right:8%;top:8%;height:84%;z-index:2;background:var(--card);transition:transform 1s .55s var(--ease)}
+.env .card-in::after{content:"";position:absolute;inset:6px;border:2px dotted var(--lace);border-radius:2px;opacity:.8}
+.seal{position:absolute;left:50%;top:60%;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;z-index:5;border:0;cursor:pointer;display:grid;place-items:center;font:italic 500 28px/1 var(--en);color:#6e5530;background:radial-gradient(circle at 35% 30%,#f6e5b8,#d3b47a 45%,#a8864f 80%,#8c6d3d);box-shadow:0 6px 14px -4px rgba(60,40,10,.55),inset 0 -3px 6px rgba(90,60,20,.35),inset 0 3px 4px rgba(255,250,230,.5);transition:transform .25s ease-out,opacity .4s ease-out}
+.seal::before{content:"";position:absolute;inset:7px;border-radius:50%;border:1px dashed rgba(110,85,48,.45)}
+@media(hover:hover){.seal:hover{transform:translateY(-2px) scale(1.04)}}
+.seal:active{transform:scale(.97)}
+.openhint{position:absolute;left:0;right:0;bottom:clamp(26px,6%,48px);text-align:center;z-index:5;font:italic 400 18px/1.5 var(--en);color:#86693e;letter-spacing:.08em;transition:opacity .4s}
+.inv.closed .lace,.inv.opening .lace{opacity:0;transform:translateY(14%) scale(.66);pointer-events:none}
+.inv.closed .note,.inv.opening .note{opacity:0;pointer-events:none;transition-delay:0s}
+.inv.opening .env .flap{transform:rotateX(180deg);z-index:1}
+.inv.opening .env .card-in{transform:translateY(-50%)}
+.inv.opening .seal,.inv.open .seal,.inv.opening .openhint,.inv.open .openhint{opacity:0;pointer-events:none}
+.inv.open .env{transform:translate(-50%,70%);opacity:0;pointer-events:none}
+.inv.open .lace{opacity:1;transform:none}
+.inv.instant *{transition:none!important}
+</style>
+<section class="page" data-name="邀請函">
+  <div class="ph"><h1>寫一封邀請函</h1><p>內容是英文。對方點封蠟，邀請函會從信封裡抽出來。</p></div>
+  <div class="igrid">
+    <div class="box">
+      <span class="lab">底色</span>
+      <div class="chips" id="themes"></div>
+      <span class="lab">蕾絲框</span>
+      <div class="chips" id="frames"></div>
+      <div class="row">
+        <div><label class="lab" for="to">致（對方名字）</label><input type="text" id="to" placeholder="例如：Ann" maxlength="20"></div>
+        <div><label class="lab" for="from">署名</label><input type="text" id="from" placeholder="例如：Jay" maxlength="20"></div>
+      </div>
+      <span class="lab">附上一句話（點選一句，或自行撰寫）</span>
+      <div class="lines" id="lines"></div>
+      <div class="acts"><button class="btn ghost tap" type="button" id="shuffle">換一批</button></div>
+      <label class="lab" for="msg">附言</label>
+      <textarea id="msg" maxlength="100"></textarea>
+      <div class="share">
+        <b>以連結寄出</b>
+        <p class="small muted" style="margin:8px 0 16px">對方開啟連結後會看到封好的信封，點擊封蠟即可展開邀請函，並可一鍵回覆你。</p>
+        <div class="acts" style="margin-top:0"><button class="btn tap" type="button" id="copyLink">複製邀請連結</button><button class="btn ghost tap" type="button" id="copyInv">複製文字版</button></div>
+        <p class="hint">第一次寄出前，請在 claude.ai 此網頁的分享選單開啟連結分享，對方才能開啟。</p>
+      </div>
+      <div id="sentBox" hidden><span class="lab">已寄出的邀請</span><ul class="sent" id="sent"></ul></div>
+    </div>
+    <div class="preview">
+      <div class="stage" id="stage"></div>
+      <div class="acts" style="justify-content:center"><button class="btn ghost tap" type="button" id="replay">重新播放開信</button></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.tips{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.tips li{display:grid;grid-template-columns:44px minmax(0,1fr) 30px;gap:16px;align-items:start;background:var(--card);border:1px solid var(--line);border-radius:4px;padding:20px 22px;transition:opacity .25s ease-out}
+.tips li b{display:block;font:600 16px/1.5 var(--serif);letter-spacing:.08em}
+.tips li span{font-size:14px;color:var(--mute)}
+.dot{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-size:16px;border:1px solid var(--gold);color:var(--goldt)}
+.dot.s{border-color:var(--line);color:var(--ink)}
+.tips li.done{opacity:.5}.tips li.done b{text-decoration:line-through;text-decoration-color:var(--gold)}
+.tips input{width:20px;height:20px;accent-color:#b89b6a;margin-top:10px;justify-self:end;cursor:pointer}
+</style>
+<section class="page" data-name="提醒">
+  <div class="ph"><h1>出門前檢查</h1><p>準備好一項，就勾一項。</p></div>
+  <div class="col"><ul class="tips" id="tips"></ul></div>
+</section>
+<style>
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding:14px max(4vw,16px) calc(14px + env(safe-area-inset-bottom))}
+.nav .in{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px}
+.nav .sum{flex:1;font-size:13px;color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center;letter-spacing:.06em}
+@media(max-width:520px){.nav .sum{display:none}.nav .in{justify-content:space-between}}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%) translateY(8px);background:var(--ink);color:var(--bg);padding:10px 22px;border-radius:999px;font-size:14px;letter-spacing:.06em;opacity:0;transition:.3s ease-out;pointer-events:none;z-index:9;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translateX(-50%)}
+#viewer{min-height:100dvh;display:flex;flex-direction:column}
+.vstage{flex:1;display:grid}
+.vstage .inv{min-height:100dvh;padding-bottom:110px}
+.vafter{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:8;display:flex;gap:12px;flex-wrap:wrap;justify-content:center;width:max-content;max-width:94vw}
+.vafter .btn.ghost{background:var(--card)}
+body.viewing .bar,body.viewing .nav,body.viewing .page{display:none!important}
+</style>
+<style>
+/* RESTYLE: quieter, printed-form feel. Paper ground, ink type, thin rules; gold only as a small accent. */
+body{letter-spacing:.01em}
+h1,h2,h3{letter-spacing:.02em}
+.bar{background:var(--bg);backdrop-filter:none;padding:0 max(4vw,16px)}
+.bar .in{min-height:64px;gap:28px}
+.logo{font:600 18px/1 var(--serif);font-style:normal;color:var(--ink);letter-spacing:.08em}
+.st{border:0;border-radius:0;background:none!important;padding:0 10px;min-height:64px;gap:6px;color:var(--mute);border-bottom:2px solid transparent;font-size:14px}
+.st i{width:auto;height:auto;border:0!important;background:none!important;font:400 14px/1 var(--sans);color:inherit!important}
+.st.done{color:var(--ink)}
+.st[aria-current=step]{color:var(--ink);border-bottom-color:var(--ink);font-weight:500}
+@media(hover:hover){.st:hover{color:var(--ink)}}
+.page{padding-top:clamp(40px,6vw,72px)}
+.ph{max-width:700px;margin:0 auto clamp(28px,4vw,40px);text-align:left}
+.ph h1{font-size:clamp(28px,3.6vw,38px);margin:0}
+.ph p{margin:12px 0 0;max-width:none;color:var(--mute)}
+.box{background:transparent;border:0;border-top:1px solid var(--ink);border-radius:0;padding:28px 0 0}
+.manual{margin-top:44px}
+.manual.need{box-shadow:none;border-color:var(--ink)}
+.lab{font-size:13px;letter-spacing:.04em;margin:28px 0 10px;color:var(--mute)}
+.chip{border-radius:2px;background:transparent;padding:8px 16px}
+.occ .chip{border-radius:2px;padding:16px 10px}
+.occ .chip b{letter-spacing:.04em}
+input[type=text],input[type=date],input[type=time],input[type=number],select,textarea{border-radius:2px;background:var(--card)}
+.btn{border-radius:2px;letter-spacing:.06em;padding:10px 24px}
+.datepreview{text-align:left;font-size:clamp(22px,3.4vw,30px);letter-spacing:.04em;margin:32px 0 0}
+#dateHint{text-align:left!important}
+.confirm{align-items:flex-start}
+.confirmed{color:var(--ink)}.confirmed i{border-color:var(--ink)}
+.finds{grid-template-columns:minmax(0,1fr);gap:0;border-top:1px solid var(--ink)}
+.find{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:18px 0}
+@media(hover:hover){.find:hover{box-shadow:none;transform:translateX(4px)}}
+.find b{font-size:16px;letter-spacing:.02em}
+.find em{font-size:13px;color:var(--mute)}
+.chosen{margin-top:44px}
+.wxauto .loc{font:400 14px/1.5 var(--sans);font-style:normal;color:var(--mute)}
+.wxtemps div{font-family:var(--serif)}
+.wxnote{margin:0 0 14px;color:var(--mute);font-size:15px}
+.feelcard{text-align:left;border-top:1px solid var(--line);letter-spacing:.04em}
+.feelcard b{color:var(--ink)}
+.src{text-align:left}
+.wxerr{text-align:left}
+.feel b,.feelcard b{color:var(--ink);margin:0}
+.wxtemps{justify-content:flex-start!important}
+.tips{gap:0;border-top:1px solid var(--ink)}
+.tips li{display:block;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:0}
+.tips label{display:grid;grid-template-columns:28px minmax(0,1fr);gap:12px;padding:18px 0;cursor:pointer}
+.tips input{margin:4px 0 0;justify-self:start;accent-color:#24221e}
+.tips li b{letter-spacing:.02em}
+.tips li span span{display:block;font-size:14px;color:var(--mute)}
+.share{border-top:1px solid var(--line)}
+.nav{background:var(--bg);backdrop-filter:none}
+.nav .sum{text-align:left;letter-spacing:.02em}
+.toast{border-radius:2px}
+</style>
+<nav class="nav" aria-label="翻頁"><div class="in">
+  <button class="btn ghost tap" type="button" id="prev">← 上一步</button>
+  <div class="sum" id="navSum"></div>
+  <button class="btn tap" type="button" id="next">下一步 →</button>
+</div></nav>
+<section id="viewer" hidden>
+  <div class="vstage" id="vstage"></div>
+  <div class="vafter" id="vafter" hidden><button class="btn tap" type="button" id="vreply">Copy my reply</button><a class="btn ghost tap" id="vmap" hidden target="_blank" rel="noopener">View map ↗</a></div>
+</section>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+/* ============================================================
+   天氣資料設定
+   CWA_API_KEY：中央氣象署開放資料平台授權碼（opendata.cwa.gov.tw → 會員 → 取得授權碼）
+   ============================================================ */
+const CWA_API_KEY = '';
+
+/* 天氣讀取失敗時怎麼檢查：
+   1. 打開瀏覽器開發者工具（Chrome：F12 或 右鍵 → 檢查）→ Console 分頁，
+      每一層失敗都會印出一行「[天氣] 第 N 層 … 失敗：原因」。
+   2. 常見原因與對應：
+      - 「沒有填入 CWA_API_KEY」：上面的變數還是空字串，填入授權碼即可。
+      - 「HTTP 401 / 403」：授權碼錯誤或過期，到氣象署會員頁重新複製。
+      - 「TypeError: Failed to fetch」：被瀏覽器擋下（跨網域 CORS 或網站的內容安全政策 CSP），
+        或網路中斷。發布在 claude.ai 的網頁會擋掉所有對外連線，所以第一、二層一定失敗，
+        頁面會自動改用第三層手動輸入；把網頁放到自己的網站（例如 GitHub Pages）就能正常抓取。
+      - 「AbortError」：超過 8 秒沒有回應，通常是網路太慢。
+      - 「日期超出預報範圍」：氣象署 F-C0032-001 只涵蓋今明 36 小時，Open-Meteo 約 16 天。
+   3. 也可以到開發者工具 → Network 分頁，篩選 cwa 或 open-meteo，看請求的狀態碼與回應內容。 */
+const TAIPEI={name:'臺北市',lat:25.0375,lon:121.5637};
+/* 第三層：臺北往年同月平均（中央氣象署臺北測站 1991–2020 氣候平均值，[平均最高, 平均最低] °C）。
+   這不是預報，只在前兩層都失敗時當參考，畫面上會清楚標示。 */
+const NORMALS=[[19.4,14.2],[20.3,14.4],[22.7,16.0],[26.4,19.3],[29.7,22.6],[32.7,25.1],[34.8,26.6],[34.2,26.4],[31.5,25.0],[27.6,22.4],[24.8,19.7],[21.0,16.0]];
+
+const $=s=>document.querySelector(s);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch{return false}}};
+document.addEventListener('touchstart',()=>{},{passive:true});
+// 邀請連結的網址：放在自己的網站（例如 GitHub Pages）時用目前網址；在 claude.ai 上則用 claude.ai 的分享網址
+const BASE_URL=/^https?:$/.test(location.protocol)&&!/claude|usercontent|anthropic/.test(location.hostname)?location.origin+location.pathname:'https://claude.ai/artifact/ULFxdZr2owaHJHWnSJYFRF';
+const STEPS=['日期時間','地點','餐廳','天氣','穿搭','邀請函','提醒'];
+const OCC={date:{n:'約會',s:'兩個人的時間',title:'A Date Night',dress:0},friends:{n:'朋友聚餐',s:'好久不見',title:'Dinner with Friends',dress:1},bday:{n:'慶生',s:'為你慶祝',title:'A Birthday Celebration',dress:0},family:{n:'家人聚餐',s:'好好吃頓飯',title:'A Family Dinner',dress:1}};
+const AREAS={'台北市':{'信義區':'百貨、夜景、餐廳選擇多','大安區':'東區、永康街、師大一帶','中山區':'赤峰街、條通、飯店餐廳','松山區':'民生社區，安靜好聊天','中正區':'華山、古亭，文青小店','萬華區':'西門町、老店小吃','大同區':'大稻埕，迪化街老屋','士林區':'天母、士林夜市','北投區':'溫泉散步','內湖區':'科技園區、大湖公園','南港區':'車站商場','文山區':'貓空看夜景'},
+ '新北市':{'板橋區':'車站商圈、府中','新店區':'碧潭散步','永和區':'樂華夜市、巷弄小吃','中和區':'環球、燒肉火鍋多','三重區':'在地老店','新莊區':'新莊副都心','淡水區':'夕陽、老街，車程較久','林口區':'三井 Outlet','汐止區':'新興商圈','土城區':'在地餐廳','蘆洲區':'廟口小吃','瑞芳區':'九份山城，山上偏涼'}};
+const EN={'台北市':'Taipei City','新北市':'New Taipei City','信義區':'Xinyi District','大安區':"Da'an District",'中山區':'Zhongshan District','松山區':'Songshan District','中正區':'Zhongzheng District','萬華區':'Wanhua District','大同區':'Datong District','士林區':'Shilin District','北投區':'Beitou District','內湖區':'Neihu District','南港區':'Nangang District','文山區':'Wenshan District','板橋區':'Banqiao District','新店區':'Xindian District','永和區':'Yonghe District','中和區':'Zhonghe District','三重區':'Sanchong District','新莊區':'Xinzhuang District','淡水區':'Tamsui District','林口區':'Linkou District','汐止區':'Xizhi District','土城區':'Tucheng District','蘆洲區':'Luzhou District','瑞芳區':'Ruifang District'};
+const FOOD=[['jp','日式料理'],['it','義式／西餐'],['kr','韓式'],['hp','火鍋',{smoky:1}],['bbq','燒肉',{smoky:1}],['tw','台菜／熱炒'],['th','泰式／南洋'],['us','美式／漢堡'],['brunch','早午餐'],['cafe','甜點咖啡'],['night','夜市小吃',{walk:1}],['veg','素食'],['bar','餐酒館',{night:1}],['fine','高級餐廳',{formal:1}]];
+const COND={sun:'晴',cloud:'多雲',over:'陰',rain:'雨',storm:'雷陣雨'};
+const BANDS={hot:{n:'28°C 以上',feel:'炎熱',tip:'建議透氣材質，注意防曬'},warm:{n:'24–27°C',feel:'舒適',tip:'單穿即可'},mild:{n:'20–23°C',feel:'微涼',tip:'建議帶一件薄外套'},cool:{n:'16–19°C',feel:'偏冷',tip:'記得穿外套'},cold:{n:'15°C 以下',feel:'寒冷',tip:'建議大衣與保暖層次'}};
+const band=t=>t>=28?'hot':t>=24?'warm':t>=20?'mild':t>=16?'cool':'cold';
+const LINES={
+ date:["I'd love to spend this evening with you.","Save me the seat beside you.","Say yes, and you'll make my whole week.","I checked the weather and your favourite food — all that's missing is you.","One dinner, two of us, and all the time in the world.","I'll bring the umbrella. We only need one."],
+ friends:["It's been far too long — let's catch up over dinner.","Good food, better company.","Bring your appetite and all your stories.","Whoever is late buys dessert."],
+ bday:["Let's celebrate you, all evening long.","The cake is on me — you just make a wish.","Another beautiful year deserves a beautiful dinner.","Wishing you everything you hope for this year."],
+ family:["Let's gather around the table again.","No talk of work, just good food together.","It's been a while — dinner is on me."]};
+const WX={sun:'<svg viewBox="0 0 40 40" fill="none" stroke="#b89b6a" stroke-width="1.6" stroke-linecap="round"><circle cx="20" cy="20" r="7"/><path d="M20 4v5M20 31v5M4 20h5M31 20h5M8.7 8.7l3.5 3.5M27.8 27.8l3.5 3.5M8.7 31.3l3.5-3.5M27.8 12.2l3.5-3.5"/></svg>',
+ cloud:'<svg viewBox="0 0 40 40" fill="none" stroke-width="1.6" stroke-linecap="round"><circle cx="15" cy="15" r="6" stroke="#b89b6a"/><path d="M12 32h18a6.5 6.5 0 0 0 0-13 8.5 8.5 0 0 0-16 2 5.5 5.5 0 0 0-2 11z" stroke="currentColor" fill="var(--card,#fff)"/></svg>',
+ over:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M10 30h20a7.5 7.5 0 0 0 0-15 9.5 9.5 0 0 0-18 3 6 6 0 0 0-2 12z"/></svg>',
+ rain:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M10 24h20a7.5 7.5 0 0 0 0-15 9.5 9.5 0 0 0-18 3 6 6 0 0 0-2 12z"/><path d="M14 29l-2 5M21 29l-2 5M28 29l-2 5" stroke="#b89b6a"/></svg>',
+ storm:'<svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M10 24h20a7.5 7.5 0 0 0 0-15 9.5 9.5 0 0 0-18 3 6 6 0 0 0-2 12z"/><path d="M21 25l-4 7h5l-3 6" stroke="#b89b6a"/></svg>'};
+const PIN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.5 11 6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>';
+const THEMES={rose:['霧粉膚','#d9b9ae'],sage:['灰綠','#a9b19c'],mocha:['摩卡','#8b6e5e']};
+const FRAMES={oval:'橢圓',arch:'拱形',rect:'長方'};
+
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`};
+const S=Object.assign({step:0,occ:'date',date:today(),time:'19:00',confirmed:'',city:'台北市',area:'大安區',food:'it',place:'',map:'',cond:'cloud',temp:19,swing:true,done:{},to:'',from:'',msg:'',theme:'rose',frame:'oval'},store.get('mp-state',{}));
+if(!S.date||S.date<today()){S.date=today();S.confirmed=''}
+if(!S.done)S.done={};if(!THEMES[S.theme])S.theme='rose';if(!FRAMES[S.frame])S.frame='oval';
+if(/[㐀-鿿]/.test(S.msg||''))S.msg='';
+if(!AREAS[S.city]||!AREAS[S.city][S.area]){S.city='台北市';S.area='大安區'}
+let sent=store.get('mp-sent',[]),lineSet=0;
+const wxCache={};let wxState={status:'idle'};
+const save=()=>store.set('mp-state',S);
+function toast(t){const el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove('on'),2400)}
+async function copy(t,ok){try{await navigator.clipboard.writeText(t);toast(ok)}catch{toast('無法自動複製，請長按選取')}}
+const foodName=()=>FOOD.find(x=>x[0]===S.food)[1];
+const dObj=d=>{const [y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd)};
+const fmtDate=d=>{if(!d)return '';const x=dObj(d);return `${x.getMonth()+1} 月 ${x.getDate()} 日（${'日一二三四五六'[x.getDay()]}）`};
+const fmtTime=t=>{const [h,m]=t.split(':').map(Number);const p=h<5?'凌晨':h<11?'早上':h<13?'中午':h<18?'下午':'晚上';return `${p} ${h>12?h-12:h}:${pad(m)}`};
+const enDate=d=>dObj(d).toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'});
+const NUM=['twelve','one','two','three','four','five','six','seven','eight','nine','ten','eleven'];
+const enTime=t=>{const [h,m]=t.split(':').map(Number),w=NUM[h%12],part=h<12?'in the morning':h<18?'in the afternoon':'in the evening';if(h===12&&m===0)return 'at noon';
+ return m===0?`at ${w} o'clock ${part}`:m===30?`at half past ${w} ${part}`:`at ${h%12||12}:${pad(m)} ${part}`};
+const replyBy=d=>{const x=dObj(d);x.setDate(x.getDate()-1);const t=dObj(today());return x<t?'Kindly reply at your earliest convenience':`Kindly reply by ${x.toLocaleDateString('en-US',{month:'long',day:'numeric'})}`};
+const isConfirmed=()=>S.confirmed===`${S.date} ${S.time}`;
+
+/* ---------- step nav ---------- */
+const pages=[...document.querySelectorAll('.page')];
+$('#steps').innerHTML=STEPS.map((n,k)=>`<button type="button" class="st" data-k="${k}"><i>${k+1}</i><span>${n}</span></button>`).join('');
+$('#steps').onclick=e=>{const b=e.target.closest('.st');if(b)go(+b.dataset.k)};
+$('#prev').onclick=()=>go(S.step-1);$('#next').onclick=()=>go(S.step+1);
+function go(k){if(S.step===0&&k>0&&!isConfirmed()){confirmDate(true)}
+ S.step=Math.max(0,Math.min(STEPS.length-1,k));pages.forEach((p,i)=>p.classList.toggle('on',i===S.step));
+ document.querySelectorAll('.st').forEach((b,i)=>{b.classList.toggle('done',i<S.step);if(i===S.step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current')});
+ document.querySelector('.st[aria-current]')?.scrollIntoView({block:'nearest',inline:'center'});
+ $('#prev').disabled=S.step===0;$('#next').hidden=S.step===STEPS.length-1;
+ $('#next').textContent=S.step===4?'寫邀請函 →':S.step===5?'出門前檢查 →':'下一步 →';
+ window.scrollTo({top:0});update();if(S.step===3)loadWeather();if(S.step===4){const f=$('#hanger');setTimeout(()=>{sendTemp();f&&f.contentWindow&&f.contentWindow.postMessage({type:'planner-show'},'*')},60)}if(S.step===5){renderCard('closed');refreshSent()}}
+
+/* ---------- date confirm ---------- */
+function confirmDate(auto){S.confirmed=`${S.date} ${S.time}`;update();toast(auto?`已確認日期：${fmtDate(S.date)} ${fmtTime(S.time)}`:'日期已確認，會帶入天氣與邀請函')}
+$('#confirmDate').onclick=()=>confirmDate(false);
+
+/* ---------- chips ---------- */
+function chips(el,obj,key,fmt,after){const draw=()=>{el.innerHTML=Object.entries(obj()).map(([k,v])=>`<button type="button" class="chip tap" data-k="${esc(k)}" aria-pressed="${S[key]===k}">${fmt?fmt(k,v):esc(v)}</button>`).join('')};draw();
+ el.onclick=e=>{const b=e.target.closest('.chip');if(!b)return;S[key]=b.dataset.k;el.querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));after&&after();update()};return draw}
+chips($('#occ'),()=>OCC,'occ',(k,v)=>`<b>${v.n}</b><small>${v.s}</small>`,()=>{S.msg='';lineSet=0;renderLines()});
+const drawArea=chips($('#area'),()=>Object.fromEntries(Object.keys(AREAS[S.city]).map(a=>[a,a])),'area');
+chips($('#city'),()=>({'台北市':'台北市','新北市':'新北市'}),'city',null,()=>{S.area=Object.keys(AREAS[S.city])[0];drawArea()});
+chips($('#food'),()=>Object.fromEntries(FOOD.map(f=>[f[0],f[1]])),'food');
+const drawCond=chips($('#cond'),()=>COND,'cond',(k,v)=>WX[k]+`<span>${v}</span>`);
+chips($('#themes'),()=>THEMES,'theme',(k,v)=>`<span class="swc"><i style="background:${v[1]}"></i>${v[0]}</span>`,()=>renderCard('closed'));
+chips($('#frames'),()=>FRAMES,'frame',null,()=>renderCard('open'));
+const bind=(id,key,ev='input',val=e=>e.target.value)=>{const el=$(id);if(el.type==='checkbox')el.checked=S[key];else el.value=S[key];el.addEventListener(ev,e=>{S[key]=el.type==='checkbox'?el.checked:val(e);update();if(S.step===5)renderCard('keep')})};
+bind('#date','date');bind('#time','time');bind('#place','place');bind('#addr','map');bind('#swing','swing','change');bind('#to','to');bind('#from','from');
+$('#tempIn').value=S.temp;$('#tempIn').addEventListener('input',e=>{const v=parseFloat(e.target.value);if(Number.isFinite(v)){S.wxKnown=true;S.temp=Math.round(Math.max(-10,Math.min(45,v)));update()}});
+$('#msg').value=S.msg;$('#msg').addEventListener('input',e=>{S.msg=e.target.value;document.querySelectorAll('.line').forEach(l=>l.setAttribute('aria-pressed',l.textContent===S.msg));renderCard('keep');save()});
+
+/* ---------- weather: three layers ---------- */
+const feelText=t=>{const b=BANDS[band(t)];return `<b>${b.feel}</b>，${b.tip}`};
+function wxToCond(t){t=t||'';return /雷/.test(t)?'storm':/雨/.test(t)?'rain':/陰/.test(t)?'over':/雲/.test(t)?'cloud':'sun'}
+const WMO=c=>c===0?'晴':c<=2?'晴時多雲':c===3?'陰':c<=48?'霧':c<=57?'毛毛雨':c<=67?'雨':c<=77?'雪':c<=82?'陣雨':c<=86?'陣雪':'雷雨';
+async function getJSON(url,ms=8000){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),ms);try{const r=await fetch(url,{signal:ctl.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}finally{clearTimeout(tm)}}
+// 第一層：中央氣象署 F-C0032-001（今明 36 小時，臺北市）
+async function fromCWA(date){
+ if(!CWA_API_KEY)throw new Error('沒有填入 CWA_API_KEY');
+ const j=await getJSON(`https://opendata.cwa.gov.tw/api/v1/rest/datastore/F-C0032-001?Authorization=${encodeURIComponent(CWA_API_KEY)}&format=JSON&locationName=${encodeURIComponent(TAIPEI.name)}`);
+ const L=(j.records&&j.records.location||[])[0];if(!L)throw new Error('回應裡沒有臺北市的資料');
+ const get=n=>(L.weatherElement.find(e=>e.elementName===n)||{}).time||[];
+ const on=arr=>arr.filter(t=>String(t.startTime).slice(0,10)===date||String(t.endTime).slice(0,10)===date&&String(t.endTime).slice(11,13)>'06');
+ const num=arr=>on(arr).map(t=>+t.parameter.parameterName).filter(Number.isFinite);
+ const mx=num(get('MaxT')),mn=num(get('MinT')),pp=num(get('PoP')),w=on(get('Wx'))[0];
+ if(!mx.length||!mn.length)throw new Error('日期超出預報範圍（氣象署只涵蓋今明 36 小時）');
+ return {max:Math.max(...mx),min:Math.min(...mn),pop:pp.length?Math.max(...pp):null,wx:w?w.parameter.parameterName:'',src:'交通部中央氣象署'}}
+// 第二層：Open-Meteo（免授權碼，臺北市座標，約可查 16 天內）
+async function fromOpenMeteo(date){
+ const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${TAIPEI.lat}&longitude=${TAIPEI.lon}&daily=temperature_2m_max,temperature_2m_min,weather_code,precipitation_probability_max&timezone=Asia%2FTaipei&start_date=${date}&end_date=${date}`);
+ const d=j.daily||{},mx=d.temperature_2m_max?.[0],mn=d.temperature_2m_min?.[0];
+ if(!Number.isFinite(mx)||!Number.isFinite(mn))throw new Error(j.reason||'日期超出預報範圍（Open-Meteo 約 16 天）');
+ return {max:Math.round(mx),min:Math.round(mn),pop:Number.isFinite(d.precipitation_probability_max?.[0])?d.precipitation_probability_max[0]:null,wx:WMO(d.weather_code?.[0]),src:'Open-Meteo'}}
+async function loadWeather(){const date=S.date;
+ if(wxCache[date]){wxState={status:'ok',...wxCache[date]};drawWx();return}
+ wxState={status:'loading'};drawWx();let res=null;
+ try{res=await fromCWA(date)}catch(e){console.warn('[天氣] 第 1 層 中央氣象署 失敗：',e.name==='AbortError'?'AbortError（逾時）':e.message||e)}
+ if(!res){try{res=await fromOpenMeteo(date)}catch(e){console.warn('[天氣] 第 2 層 Open-Meteo 失敗：',e.name==='AbortError'?'AbortError（逾時）':e.message||e)}}
+ if(date!==S.date)return;
+ if(res){S.wxKnown=true;wxCache[date]=res;wxState={status:'ok',...res};S.temp=Math.round((res.max+res.min)/2);S.cond=wxToCond(res.wx);$('#tempIn').value=S.temp;drawCond()}
+ else{const [mx,mn]=NORMALS[dObj(date).getMonth()];wxState={status:'normal',max:Math.round(mx),min:Math.round(mn)};S.wxKnown=true;if(!wxCache['n'+date]){wxCache['n'+date]=1;S.temp=Math.round((mx+mn)/2);$('#tempIn').value=S.temp}console.warn('[天氣] 第 3 層：改用往年同月平均，並開放手動輸入')}
+ drawWx();update()}
+function drawWx(){const box=$('#wxCard'),man=$('#manual');
+ $('#wxIntro').textContent=`臺北市，${fmtDate(S.date)}。`;
+ if(wxState.status==='loading'){box.innerHTML='<div class="wxerr">讀取天氣中…</div>';man.classList.remove('need');$('#manualLab').textContent='手動調整溫度';return}
+ if(wxState.status==='normal'){const w=wxState;man.classList.add('need');$('#manualLab').textContent='手動輸入溫度';
+  box.innerHTML=`<p class="wxnote">暫時無法取得天氣資料，以下是臺北往年 ${dObj(S.date).getMonth()+1} 月的平均氣溫，僅供參考。</p><div class="wxtemps"><div><small>平均最高</small>${w.max}°</div><div><small>平均最低</small>${w.min}°</div></div><div class="feelcard">${feelText(S.temp)}</div><div class="src">中央氣象署臺北測站 1991–2020 氣候平均。知道當天預報的話，請在下面直接輸入。</div>`;return}
+ if(wxState.status!=='ok'){box.innerHTML=`<div class="wxerr"><b>暫時無法取得天氣資料</b>請在下方輸入當天的預估溫度。</div>`;man.classList.add('need');$('#manualLab').textContent='手動輸入溫度';return}
+ const w=wxState,rep=Math.round((w.max+w.min)/2);man.classList.remove('need');$('#manualLab').textContent='手動調整溫度（已自動帶入）';
+ box.innerHTML=`<div class="wxauto"><div class="ic">${WX[wxToCond(w.wx)]}</div><div><div class="loc">臺北市 · ${esc(fmtDate(S.date))}</div>
+ <div class="wxtemps"><div><small>最高溫</small>${w.max}°</div><div><small>最低溫</small>${w.min}°</div></div>
+ <div class="wxmeta"><span>天氣 <b>${esc(w.wx||'—')}</b></span>${w.pop!=null?`<span>降雨機率 <b>${w.pop}%</b></span>`:''}</div></div></div>
+ <div class="feelcard">${feelText(rep)}</div><div class="src">資料來源：${esc(w.src)}・平均約 ${rep}°C</div>`}
+
+/* ---------- closet temperature link ---------- */
+function sendTemp(){const f=$('#hanger');if(f&&f.contentWindow)f.contentWindow.postMessage({type:'planner-temp',temp:S.wxKnown?S.temp:null,date:S.date},'*')}
+addEventListener('message',e=>{const f=$('#hanger');if(f&&e.source===f.contentWindow&&e.data&&e.data.type==='closet-ready')sendTemp()});
+$('#hanger').addEventListener('load',sendTemp);
+
+/* ---------- tips ---------- */
+function ctx(){const f=FOOD.find(x=>x[0]===S.food)[2]||{},pop=wxState.status==='ok'?wxState.pop:null;return {f,pop,rain:S.cond==='rain'||S.cond==='storm'||(pop!=null&&pop>=50),b:band(S.temp)}}
+function tips(){const c=ctx(),o=S.occ,h=+S.time.split(':')[0],t=S.temp,T=[],B=BANDS[c.b];
+ T.push(['s','✦',`體感：${B.feel}`,`約 ${t}°C，${B.tip}。`]);
+ if(c.pop!=null&&c.pop>=30)T.push(['s','☂','帶一把傘',`降雨機率 ${c.pop}%，折疊傘放進包包。`]);
+ else if(c.rain)T.push(['s','☂','帶一把傘',S.cond==='storm'?'雷陣雨來得急，折疊傘放包包，也想好室內備案。':'預報有雨，折疊傘放包包，鞋子選防水的。']);
+ else if(S.cond==='over')T.push(['s','☂','包包放把折疊傘','陰天的台北隨時可能飄雨。']);
+ if(t<16)T.push(['s','❄','做好保暖','大衣、圍巾都帶上，怕冷可加發熱衣。']);else if(S.swing)T.push(['s','☁','多帶一件','早晚溫差大，回家時會比出門時冷。']);
+ if(t>=28)T.push(['s','☼','防曬與補水','擦防曬、帶水；餐廳冷氣強，可帶件薄外套。']);
+ if(c.f.smoky)T.push(['r','✧','準備除味','吃完火鍋燒肉會有味道，帶除味噴霧和髮圈。']);
+ if(c.f.walk)T.push(['r','¥','準備零錢','夜市不少攤位只收現金。']);
+ if(['fine','it','jp'].includes(S.food)||o==='bday')T.push(['r','☏','事先訂位','熱門餐廳記得提早訂位，前一天再確認一次。']);
+ if(o==='date'){T.push(['r','✧','提早一點到','提早 10 分鐘抵達，比讓對方等候好。']);T.push(['r','✧','小細節','手機充飽電，帶口香糖或薄荷糖。'])}
+ if(o==='bday')T.push(['r','✧','蛋糕與禮物','先問餐廳能否自帶蛋糕、有無切蛋糕費；蠟燭與打火機別忘了。']);
+ if(o==='friends')T.push(['r','✧','先說好怎麼分帳','用分帳 App 或先說好平分，結帳不尷尬。']);
+ if(o==='family')T.push(['r','✧','照顧長輩','訂位時註明有長輩，開車的話先查好停車場。']);
+ if(h>=21)T.push(['s','☾','留意回程','時間較晚，記得查捷運末班車，或先約好怎麼回家。']);
+ if(['淡水區','瑞芳區','北投區','文山區'].includes(S.area))T.push(['s','→','預留交通時間',`${S.area}離市區較遠，山上與海邊通常較涼、風較大。`]);
+ return T}
+$('#tips').onchange=e=>{const i=e.target.closest('input');if(!i)return;S.done[i.dataset.k]=i.checked;i.closest('li').classList.toggle('done',i.checked);save()};
+
+/* ---------- lace frame ---------- */
+function shape(f,d){const W=400,H=560,cx=200,cy=280;
+ if(f==='oval'){const rx=168+d,ry=248+d;return `M${cx-rx} ${cy}a${rx} ${ry} 0 1 0 ${2*rx} 0a${rx} ${ry} 0 1 0 ${-2*rx} 0z`}
+ if(f==='arch'){const r=164+d,x0=cx-r,x1=cx+r,yb=532+d,yt=204;return `M${x0} ${yb}V${yt}A${r} ${r} 0 0 1 ${x1} ${yt}V${yb}z`}
+ const x0=32-d,y0=32-d,x1=368+d,y1=528+d,r=Math.max(2,18+d*.5);return `M${x0+r} ${y0}H${x1-r}Q${x1} ${y0} ${x1} ${y0+r}V${y1-r}Q${x1} ${y1} ${x1-r} ${y1}H${x0+r}Q${x0} ${y1} ${x0} ${y1-r}V${y0+r}Q${x0} ${y0} ${x0+r} ${y0}z`}
+function laceSVG(f){const p=d=>shape(f,d);
+ return `<svg class="frame" viewBox="0 0 400 560" aria-hidden="true">
+ <defs><g id="ros"><circle r="5.2" fill="var(--lace)"/><g fill="var(--card)"><circle r="1.6"/><circle cx="0" cy="-3.4" r="1"/><circle cx="3.2" cy="-1" r="1"/><circle cx="2" cy="2.8" r="1"/><circle cx="-2" cy="2.8" r="1"/><circle cx="-3.2" cy="-1" r="1"/></g></g></defs>
+ <path d="${p(14)}" fill="var(--card)"/>
+ <path d="${p(14)}" fill="none" stroke="var(--lace)" stroke-width="12" stroke-dasharray="0 12.6" stroke-linecap="round"/>
+ <path d="${p(4)}" fill="none" stroke="var(--lace)" stroke-width="20" opacity=".96"/>
+ <path d="${p(9)}" fill="none" stroke="var(--card)" stroke-width="3.2" stroke-dasharray="0 9" stroke-linecap="round"/>
+ <path d="${p(2)}" fill="none" stroke="var(--card)" stroke-width="1.6" stroke-dasharray="0 5.2" stroke-linecap="round"/>
+ <path d="${p(-3)}" fill="none" stroke="var(--card)" stroke-width=".7" opacity=".7"/>
+ <path d="${p(-9)}" fill="none" stroke="var(--lace)" stroke-width="4.4" stroke-dasharray="0 7.4" stroke-linecap="round"/>
+ <path d="${p(-15)}" fill="none" stroke="var(--lace)" stroke-width=".8" opacity=".85"/>
+ <path class="guide" d="${p(4)}" fill="none" stroke="none"/><g class="ros"></g></svg>`}
+function placeRosettes(root){root.querySelectorAll('svg.frame').forEach(svg=>{const g=svg.querySelector('.ros'),path=svg.querySelector('.guide');if(!g||!path||!path.getTotalLength)return;
+ let L=0;try{L=path.getTotalLength()}catch{return}if(!L)return;const n=Math.round(L/58);let h='';for(let k=0;k<n;k++){const pt=path.getPointAtLength(L*k/n);h+=`<use href="#ros" x="${pt.x.toFixed(1)}" y="${pt.y.toFixed(1)}"/>`}g.innerHTML=h})}
+const ORN='<svg class="orn" viewBox="0 0 120 12" fill="none" stroke="currentColor" stroke-width=".8"><path d="M4 6h42M74 6h42"/><path d="M60 1.5c3 2.5 3 6.5 0 9-3-2.5-3-6.5 0-9z" fill="currentColor"/><circle cx="51" cy="6" r="1.3" fill="currentColor"/><circle cx="69" cy="6" r="1.3" fill="currentColor"/></svg>';
+
+/* ---------- invitation ---------- */
+function cardData(){return {o:S.occ,th:S.theme,fm:S.frame,to:S.to,fr:S.from,m:S.msg,d:S.date,t:S.time,p:S.place,a:`${EN[S.area]||''}, ${EN[S.city]||''}`,mp:/^https:\/\//.test(S.map)?S.map:''}}
+function cardHTML(D,state){const o=OCC[D.o]||OCC.date,th=THEMES[D.th]?D.th:'rose',fm=FRAMES[D.fm]?D.fm:'oval';
+ return `<div class="inv t-${th} ${state}">
+ <article class="lace f-${fm}">${laceSVG(fm)}<div class="txt">
+  ${D.to?`<div class="dear">Dear ${esc(D.to)},</div>`:''}
+  <div class="sc">You are cordially invited to</div>
+  <div class="title">${esc(o.title)}</div>
+  ${ORN}
+  <div class="day">${esc(enDate(D.d))}</div>
+  <div class="at">${esc(enTime(D.t))}</div>
+  <div class="pl">${esc(D.p||D.a.split(',')[0])}</div>
+  <div class="pl2">${esc(D.a)}</div>
+  <div class="dc">Dress code: Elegant</div>
+  <div class="rb">${esc(replyBy(D.d))}</div>
+ </div></article>
+ <div class="note">${D.m?`<div class="m">${esc(D.m)}</div>`:''}${D.fr?`<div class="fr">— with love, ${esc(D.fr)}</div>`:''}${D.mp?`<div class="fr"><a href="${esc(D.mp)}" target="_blank" rel="noopener" style="color:inherit">View the map ↗</a></div>`:''}
+  <div class="rsvp"><button class="yes tap" type="button">Joyfully accept</button><button class="no tap" type="button">Let me think</button></div><div class="done" hidden></div></div>
+ <div class="env"><div class="back"></div><div class="card-in"></div><div class="front"></div><div class="flap"></div><button class="seal" type="button" aria-label="Open the invitation">&amp;</button></div>
+ <div class="openhint">Tap the seal to open</div></div>`}
+function openEnv(inv){if(!inv.classList.contains('closed'))return;inv.classList.replace('closed','opening');setTimeout(()=>inv.classList.replace('opening','open'),1700)}
+function wireRSVP(root,D,onAnswer){const yes=root.querySelector('.yes'),no=root.querySelector('.no'),box=root.querySelector('.rsvp'),done=root.querySelector('.done'),card=root.querySelector('.note');let n=0;const NO=['Are you sure?','Think again?','Pretty please?','Alright… yes!'];
+ no.onclick=()=>{n++;yes.style.transform=`scale(${1+Math.min(n,4)*.1})`;no.style.transform=`scale(${Math.max(.7,1-n*.08)})`;no.textContent=NO[Math.min(n,NO.length)-1];
+  if(n===2&&!box.querySelector('.real')){const r=document.createElement('button');r.type='button';r.className='real';r.textContent='Regretfully decline';r.onclick=()=>{box.hidden=true;done.hidden=false;done.textContent='Perhaps another time.';onAnswer&&onAnswer('no')};box.appendChild(r)}
+  if(n>=NO.length)yes.click()};
+ yes.onclick=()=>{box.hidden=true;done.hidden=false;done.textContent=D.o==='date'?"I can't wait to see you.":'See you there.';for(let k=0;k<12;k++){const h=document.createElement('span');h.className='spark';h.textContent='✦';h.style.left=(10+Math.random()*80)+'%';h.style.animationDelay=(k*90)+'ms';root.appendChild(h);setTimeout(()=>h.remove(),2600)}onAnswer&&onAnswer('yes')}}
+function wireEnv(inv){inv.querySelector('.seal').onclick=()=>openEnv(inv);inv.querySelector('.env').onclick=e=>{if(!e.target.closest('.seal'))openEnv(inv)}}
+function renderCard(mode){const D=cardData(),st=$('#stage');
+ if(mode==='keep'&&st.querySelector('.inv.t-'+D.th)){const cur=st.querySelector('.inv'),state=['closed','opening','open'].find(c=>cur.classList.contains(c))||'open';const tmp=document.createElement('div');tmp.innerHTML=cardHTML(D,state);
+  cur.querySelector('.lace').replaceWith(tmp.querySelector('.lace'));cur.querySelector('.note').replaceWith(tmp.querySelector('.note'));placeRosettes(cur);wireRSVP(cur,D,()=>setTimeout(()=>renderCard('open'),4200));return}
+ st.innerHTML=cardHTML(D,mode==='open'?'open instant':'closed');const inv=st.querySelector('.inv');placeRosettes(inv);
+ if(mode==='open')requestAnimationFrame(()=>inv.classList.remove('instant'));
+ wireEnv(inv);wireRSVP(inv,D,()=>setTimeout(()=>renderCard('open'),4200))}
+$('#replay').onclick=()=>{renderCard('closed');setTimeout(()=>openEnv($('#stage .inv')),500)};
+function renderLines(){const L=LINES[S.occ],show=[0,1,2,3].map(k=>L[(lineSet*4+k)%L.length]).filter((v,i,a)=>a.indexOf(v)===i);
+ $('#lines').innerHTML=show.map(l=>`<button type="button" class="line tap" aria-pressed="${l===S.msg}">${esc(l)}</button>`).join('');
+ if(!S.msg){S.msg=show[0];$('#msg').value=S.msg;$('#lines .line').setAttribute('aria-pressed','true')}}
+$('#lines').onclick=e=>{const b=e.target.closest('.line');if(!b)return;S.msg=b.textContent;$('#msg').value=S.msg;document.querySelectorAll('.line').forEach(l=>l.setAttribute('aria-pressed',l===b));renderCard('keep');save()};
+$('#shuffle').onclick=()=>{lineSet++;renderLines()};
+
+/* ---------- link encode ---------- */
+const A32='abcdefghijklmnopqrstuvwxyz234567';
+function b32(u8){let o='',v=0,bits=0;for(const x of u8){v=(v<<8)|x;bits+=8;while(bits>=5){o+=A32[(v>>>(bits-5))&31];bits-=5}v&=255}if(bits)o+=A32[(v<<(5-bits))&31];return o}
+function unb32(s){const out=[];let v=0,bits=0;for(const ch of s){const k=A32.indexOf(ch);if(k<0)continue;v=(v<<5)|k;bits+=5;if(bits>=8){out.push((v>>>(bits-8))&255);bits-=8}v&=255}return new Uint8Array(out)}
+async function pipe(u8,T){const s=new Blob([u8]).stream().pipeThrough(T);return new Uint8Array(await new Response(s).arrayBuffer())}
+async function encode(D){const raw=new TextEncoder().encode(JSON.stringify(D));if('CompressionStream' in window){try{return 'z'+b32(await pipe(raw,new CompressionStream('deflate-raw')))}catch{}}return 'r'+b32(raw)}
+async function decode(code){const kind=code[0],u8=unb32(code.slice(1));const raw=kind==='z'?await pipe(u8,new DecompressionStream('deflate-raw')):u8;return JSON.parse(new TextDecoder().decode(raw))}
+async function keyOf(code){try{const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(code));return [...new Uint8Array(h)].slice(0,10).map(x=>x.toString(16).padStart(2,'0')).join('')}catch{return code.slice(-20)}}
+$('#copyLink').onclick=async()=>{const D=cardData(),code=await encode(D),url=`${BASE_URL}#i${code}`,key=await keyOf(code);
+ await copy(url,'邀請連結已複製，貼到 LINE 或訊息即可寄出');
+ if(!sent.find(x=>x.key===key)){sent.unshift({key,to:D.to||'對方',when:`${fmtDate(D.d)} ${D.t}`,ts:Date.now()});sent=sent.slice(0,12);store.set('mp-sent',sent)}refreshSent()};
+$('#copyInv').onclick=()=>{const D=cardData(),o=OCC[D.o];copy(`${D.to?`Dear ${D.to},\n\n`:''}You are cordially invited to\n${o.title}\n\n${enDate(D.d)}\n${enTime(D.t)}\n${D.p?D.p+'\n':''}${D.a}\n\nDress code: Elegant\n${replyBy(D.d)}${D.m?`\n\n${D.m}`:''}${D.fr?`\n— with love, ${D.fr}`:''}${D.mp?`\n\n${D.mp}`:''}`,'文字版邀請已複製')};
+function refreshSent(){$('#sentBox').hidden=!sent.length;if(!sent.length)return;
+ $('#sent').innerHTML=sent.map(x=>`<li><span>致 ${esc(x.to)} · ${esc(x.when)}</span><em>${new Date(x.ts).toLocaleDateString('zh-TW')} 寄出</em></li>`).join('')+'<li class="small muted">對方回覆後，會一鍵複製回覆以訊息傳給你。</li>'}
+
+/* ---------- update ---------- */
+function update(){
+ $('#datePrev').textContent=`${fmtDate(S.date)}　${fmtTime(S.time)}`;
+ const diff=Math.round((dObj(S.date)-dObj(today()))/864e5);
+ $('#dateHint').textContent=diff===0?'就在今天':diff===1?'就在明天':diff>1?`還有 ${diff} 天`:'';
+ const ok=isConfirmed();$('#confirmedLine').hidden=!ok;$('#confirmedText').textContent=`已確認：${fmtDate(S.date)} ${fmtTime(S.time)}，將帶入天氣與邀請函`;
+ $('#confirmDate').textContent=ok?'已確認 ✓':'確認日期';$('#confirmDate').classList.toggle('ghost',ok);
+ $('#areaHint').textContent=`${S.area}：${AREAS[S.city][S.area]||''}`;
+ const base=`${S.city}${S.area} ${foodName()}`,occQ={date:['適合約會','約會 氣氛'],friends:['適合多人聚餐','聚餐'],bday:['可以慶生、有包廂','慶生 包廂'],family:['適合家庭聚餐','家庭聚餐 包廂']}[S.occ];
+ const Q=[[`${foodName()}推薦`,'評價高、討論多的店',`${base} 推薦`],[occQ[0],`依「${OCC[S.occ].n}」挑選氣氛`,`${base} ${occQ[1]}`],S.occ==='date'?['有景觀或夜景','用餐時也看得見風景',`${base} 景觀`]:['平價好吃','預算友善',`${base} 平價`],['餐後去處','附近的甜點與咖啡',`${S.city}${S.area} 甜點 咖啡`]];
+ $('#rTitle').textContent=`${S.area}的${foodName()}`;
+ $('#finds').innerHTML=Q.map(q=>`<a class="find tap" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(q[2])}" target="_blank" rel="noopener"><div><b>${esc(q[0])}</b><span>${esc(q[1])}</span></div><em>地圖 ↗</em></a>`).join('');
+ $('#feel').innerHTML=feelText(S.temp);if(wxState.status==='normal'&&S.step===3){const fc=document.querySelector('#wxCard .feelcard');if(fc)fc.innerHTML=feelText(S.temp)}
+ if(document.activeElement!==$('#tempIn'))$('#tempIn').value=S.temp;
+ const T=tips();$('#tips').innerHTML=T.map(t=>{const k=t[2],dn=!!S.done[k];return `<li class="${dn?'done':''}"><label><input type="checkbox" data-k="${esc(k)}" ${dn?'checked':''}><span><b>${esc(t[2])}</b><span>${esc(t[3])}</span></span></label></li>`}).join('');
+ sendTemp();
+ $('#navSum').textContent=`${OCC[S.occ].n}　${fmtDate(S.date)}　${S.area}・${foodName()}　${COND[S.cond]} ${S.temp}°C`;
+ save()}
+
+/* ---------- recipient view ---------- */
+async function viewer(code){document.body.classList.add('viewing');$('#viewer').hidden=false;let D;
+ try{D=await decode(code)}catch{$('#vstage').innerHTML='<div class="inv t-rose open"><div class="note"><div class="m">This invitation could not be opened.</div><div class="fr">Please ask the sender for the link again.</div></div></div>';return}
+ if(!THEMES[D.th])D.th='rose';if(!FRAMES[D.fm])D.fm='oval';
+ $('#vstage').innerHTML=cardHTML(D,'closed');const inv=$('#vstage .inv');placeRosettes(inv);wireEnv(inv);
+ if(D.mp){$('#vmap').href=D.mp;$('#vmap').hidden=false}
+ wireRSVP(inv,D,a=>{$('#vafter').hidden=false;$('#vreply').onclick=()=>copy(a==='yes'?`I'd be delighted to join you — ${enDate(D.d)}, ${enTime(D.t)}. See you there.`:"I'm so sorry I can't make it this time. Could we find another day?",'Reply copied — paste it to the sender')})}
+
+const h=location.hash.slice(1);
+if(h.startsWith('i')&&h.length>8)viewer(h.slice(1));
+else{renderLines();go(S.step>6?0:(S.step||0))}
+addEventListener('hashchange',()=>location.reload());
+}
+</script>
+</body>
+</html>
